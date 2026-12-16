@@ -26,15 +26,17 @@ WMASK = (1 << 20) - 1
 
 _heappush = None
 _heappop = None
+_heapify = None
 
 
 def _load_heap():
-    global _heappush, _heappop
+    global _heappush, _heappop, _heapify
     if _heappush is None:
-        from heapq import heappush, heappop
+        from heapq import heappush, heappop, heapify
         _heappush = heappush
         _heappop = heappop
-    return _heappush, _heappop
+        _heapify = heapify
+    return _heappush, _heappop, _heapify
 
 
 def build(n, edges):
@@ -112,7 +114,7 @@ def dial_scan(n, hubs, adj, cmax):
 
 def dial_heap(n, hubs, adj, cmax):
     """Dial buckets plus a heap of the nonempty bucket distances."""
-    heappush, heappop = _load_heap()
+    heappush, heappop, _ = _load_heap()
     dist = [INF] * n
     size = 1
     while size <= cmax:
@@ -152,12 +154,12 @@ def dial_heap(n, hubs, adj, cmax):
 
 def heap_dijkstra(n, hubs, adj):
     """Binary-heap Dijkstra, heap entries packed as distance*8192+node."""
-    heappush, heappop = _load_heap()
+    heappush, heappop, heapify = _load_heap()
     dist = [INF] * n
-    heap = []
+    heap = list(hubs)
     for h in hubs:
         dist[h] = 0
-        heap.append(h)
+    heapify(heap)
     cnt = 0
     total = 0
     while heap:
